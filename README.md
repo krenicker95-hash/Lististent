@@ -85,3 +85,51 @@ Manual validation commands:
 - `pnpm --dir apps/api lint && pnpm --dir apps/api test`
 - `pnpm --dir apps/web lint && pnpm --dir apps/web test`
 - `docker compose config`
+
+## Runtime Health
+
+Health endpoints:
+
+- `GET /health` (liveness)
+- `GET /health/ready` (readiness with dependency checks)
+
+Readiness response contract:
+
+- `{ status, service, checks: { db, config }, timestamp }`
+- `status=ok` returns `200`
+- `status=degraded` returns `503`
+
+Expected healthy runtime state:
+
+- `postgres` container is `healthy`
+- `api` container is `healthy` and `/health/ready` returns `status: "ok"`
+- `web` container is `healthy` and reachable on port `5173`
+
+First-response diagnostics:
+
+- PowerShell: `./scripts/runtime-health.ps1`
+- Manual:
+  - `docker compose ps`
+  - `docker compose logs --tail=100 api web postgres`
+  - `curl http://localhost:4000/health`
+  - `curl http://localhost:4000/health/ready`
+
+Common failure signatures:
+
+- DB connection failures on API startup:
+  - check `DATABASE_URL`, postgres health, network resolution of `postgres` hostname
+- Readiness degraded (`checks.db.ok=false`):
+  - inspect api logs and postgres logs
+- Web not healthy:
+  - verify image build and Nginx startup logs
+
+Production secret checklist:
+
+- `DATABASE_URL`
+- `JWT_ACCESS_SECRET`
+- `JWT_REFRESH_SECRET`
+- `STRIPE_SECRET_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `STRIPE_PRICE_BASIC`
+- `STRIPE_PRICE_PRO`
+- `EMAIL_FROM`

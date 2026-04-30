@@ -45,6 +45,19 @@ jobs:
           tags: ${{ steps.meta_api.outputs.tags }}
           labels: ${{ steps.meta_api.outputs.labels }}
 
+      - name: API image smoke run
+        run: |
+          docker run --rm --entrypoint node \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/listentent \
+            -e JWT_ACCESS_SECRET=test_access \
+            -e JWT_REFRESH_SECRET=test_refresh \
+            -e STRIPE_SECRET_KEY=sk_test_placeholder \
+            -e STRIPE_WEBHOOK_SECRET=whsec_placeholder \
+            -e STRIPE_PRICE_BASIC=price_basic_placeholder \
+            -e STRIPE_PRICE_PRO=price_pro_placeholder \
+            -e EMAIL_FROM=no-reply@listentent.local \
+            ${{ env.IMAGE_NAMESPACE }}/listentent-api:sha-${{ github.sha }} -v
+
       - name: Docker metadata Web
         id: meta_web
         uses: docker/metadata-action@v5
@@ -63,3 +76,7 @@ jobs:
           tags: ${{ steps.meta_web.outputs.tags }}
           labels: ${{ steps.meta_web.outputs.labels }}
 
+      - name: Web image smoke run
+        run: |
+          docker run --rm --entrypoint nginx \
+            ${{ env.IMAGE_NAMESPACE }}/listentent-web:sha-${{ github.sha }} -v
