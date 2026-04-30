@@ -1,0 +1,10 @@
+process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5432/listentent";
+process.env.JWT_ACCESS_SECRET = process.env.JWT_ACCESS_SECRET ?? "test_access_secret";
+process.env.JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET ?? "test_refresh_secret";
+process.env.STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY ?? "sk_test_123";
+process.env.STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "whsec_test_123";
+process.env.STRIPE_PRICE_BASIC = process.env.STRIPE_PRICE_BASIC ?? "price_basic_test";
+process.env.STRIPE_PRICE_PRO = process.env.STRIPE_PRICE_PRO ?? "price_pro_test";
+process.env.EMAIL_FROM = process.env.EMAIL_FROM ?? "no-reply@test.local";
+process.env.QUICK_START_URL = process.env.QUICK_START_URL ?? "http://localhost:5173/quick-start";
+process.env.APP_DASHBOARD_URL = process.env.APP_DASHBOARD_URL ?? "http://localhost:5173/dashboard";
